@@ -31,8 +31,7 @@ public:
         return sueldoBase;
     }
     virtual double calcularPago() {
-        // TODO: devuelve el sueldo base, sin nada adicional.
-        return 0;
+        return sueldoBase;
     }
 };
 
@@ -45,8 +44,7 @@ public:
         horasExtra = h;
     }
     double calcularPago() override {
-        // TODO: devuelve el sueldo base (con getSueldoBase) mas 25 por cada hora extra.
-        return 0;
+        return getSueldoBase() + 25 * horasExtra;
     }
 };
 
@@ -59,15 +57,16 @@ public:
         bono = b;
     }
     double calcularPago() override {
-        // TODO: devuelve el sueldo base mas el bono.
-        return 0;
+        return getSueldoBase() + bono;
     }
 };
 
 double totalPlanilla(Empleado* planilla[], int cantidad) {
-    // TODO: recorre el arreglo y suma calcularPago() de cada empleado, a traves
-    // del puntero (planilla[i]->calcularPago()). Devuelve la suma.
-    return 0;
+    double suma = 0;
+    for (int i = 0; i < cantidad; i++) {
+        suma += planilla[i]->calcularPago();
+    }
+    return suma;
 }
 
 int main() {

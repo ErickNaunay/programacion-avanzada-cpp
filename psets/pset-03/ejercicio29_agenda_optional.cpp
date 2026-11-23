@@ -40,3 +40,81 @@
 // A las 12: 0
 // Nadie a las 13
 // Paciente 505: 8
+
+#include <iostream>
+#include <map>
+#include <optional>
+
+class AgendaDelConsultorio {
+private:
+    std::map<int, int> pacientePorHora;
+public:
+    std::optional<int> pacienteEn(int hora) {
+        auto it = pacientePorHora.find(hora);
+        if (it == pacientePorHora.end()) {
+            return std::nullopt;
+        }
+        return it->second;
+    }
+    std::optional<int> primeraLibreDesde(int hora) {
+        if (hora < 8) {
+            hora = 8;
+        }
+        for (int h = hora; h <= 17; h++) {
+            if (pacientePorHora.count(h) == 0) {
+                return h;
+            }
+        }
+        return std::nullopt;
+    }
+    std::optional<int> agendar(int paciente, int desde) {
+        std::optional<int> hora = primeraLibreDesde(desde);
+        if (!hora.has_value()) {
+            return std::nullopt;
+        }
+        pacientePorHora[*hora] = paciente;
+        return hora;
+    }
+    bool cancelar(int hora) {
+        if (pacientePorHora.count(hora) == 0) {
+            return false;
+        }
+        pacientePorHora.erase(hora);
+        return true;
+    }
+};
+
+void imprimirAgendado(int paciente, std::optional<int> hora, bool otraVez) {
+    std::cout << "Paciente " << paciente << (otraVez ? " otra vez" : "") << ": ";
+    if (hora.has_value()) {
+        std::cout << *hora << std::endl;
+    } else {
+        std::cout << "sin hora" << std::endl;
+    }
+}
+
+int main() {
+    AgendaDelConsultorio agenda;
+    imprimirAgendado(501, agenda.agendar(501, 8), false);
+    imprimirAgendado(502, agenda.agendar(502, 8), false);
+    imprimirAgendado(503, agenda.agendar(503, 16), false);
+    imprimirAgendado(504, agenda.agendar(504, 16), false);
+    imprimirAgendado(504, agenda.agendar(504, 16), true);
+
+    std::optional<int> nueve = agenda.pacienteEn(9);
+    if (nueve.has_value()) {
+        std::cout << "A las 9: " << *nueve << std::endl;
+    }
+    std::cout << "A las 12: " << agenda.pacienteEn(12).value_or(0) << std::endl;
+
+    try {
+        int paciente13 = agenda.pacienteEn(13).value();
+        std::cout << "A las 13: " << paciente13 << std::endl;
+    } catch (const std::bad_optional_access&) {
+        std::cout << "Nadie a las 13" << std::endl;
+    }
+
+    agenda.cancelar(8);
+    imprimirAgendado(505, agenda.agendar(505, 7), false);
+    return 0;
+}
