@@ -2,6 +2,11 @@
 //
 // Este archivo no tiene codigo de partida. Escribe tus propios includes
 // (necesitas <optional>), tu propia clase y tu propio main().
+#include <iostream>
+#include <map>
+#include <optional>
+#include <algorithm>
+using namespace std;
 //
 // El consultorio atiende una cita por hora, de las 8 a las 17 (la ultima
 // cita empieza a las 17). Disena la clase AgendaDelConsultorio, con un
@@ -18,6 +23,50 @@
 //   devuelve vacio sin agendar nada.
 // - bool cancelar(int hora): si hay cita a esa hora la borra y devuelve
 //   true; si no, false.
+class AgendaDelConsultorio{
+private:
+    map<int, int> pacientePorHora;
+
+public:
+    optional<int> pacienteEn(int hora){
+        auto it = pacientePorHora.find(hora);
+
+        if(it == pacientePorHora.end()){
+            return nullopt;
+        }
+
+        return it->second;
+    }
+
+    optional<int> primeraLibreDesde(int hora){
+        int inicio = max(hora, 8);
+
+        for(int h = inicio; h <= 17; h++){
+            if(!pacienteEn(hora = h).has_value()){
+                return h;
+            }
+        }
+
+        return nullopt;
+    }
+
+    optional<int> agendar(int paciente, int desde){
+        optional<int> horaLibre = primeraLibreDesde(desde);
+
+        if(!horaLibre.has_value()){
+            return nullopt;
+        }
+
+        pacientePorHora[*horaLibre] = paciente;
+
+        return horaLibre;
+    }
+
+    bool cancelar(int hora) {
+        return pacientePorHora.erase(hora) > 0;
+    }
+};
+
 //
 // En main(): agenda al paciente 501 desde las 8, al 502 desde las 8, al 503
 // desde las 16, al 504 desde las 16, y otra vez al 504 desde las 16,
@@ -26,6 +75,81 @@
 // atrapa std::bad_optional_access por referencia constante e imprime "Nadie
 // a las 13". Cancela la cita de las 8 y agenda al 505 desde las 7. Usa los
 // textos de la salida esperada.
+int main(){
+    AgendaDelConsultorio agenda;
+
+    optional<int> hora;
+
+    hora = agenda.agendar(501, 8);
+    cout << "Paciente 501: ";
+    if(hora.has_value()){
+        cout << *hora << endl;
+    }
+    else{
+        cout << "sin hora" << endl;
+    }
+
+    hora = agenda.agendar(502, 8);
+    cout << "Paciente 502: ";
+    if(hora.has_value()){
+        cout << *hora << endl;
+    }
+    else{
+        cout << "sin hora" << endl;
+    }
+
+    hora = agenda.agendar(503, 16);
+    cout << "Paciente 503: ";
+    if(hora.has_value()){
+        cout << *hora << endl;
+    }
+    else{
+        cout << "sin hora" << endl;
+    }
+
+    hora = agenda.agendar(504, 16);
+    cout << "Paciente 504: ";
+    if(hora.has_value()){
+        cout << *hora << endl;
+    }
+    else{
+        cout << "sin hora" << endl;
+    }
+
+    hora = agenda.agendar(504, 16);
+    cout << "Paciente 504 otra vez: ";
+    if(hora.has_value()){
+        cout << *hora << endl;
+    }
+    else{
+        cout << "sin hora" << endl;
+    }
+
+    cout << "A las 9: " << *agenda.pacienteEn(9) << endl;
+
+    cout << "A las 12: " << agenda.pacienteEn(12).value_or(0) << endl;
+
+    try{
+        cout << agenda.pacienteEn(13).value() << endl;
+    }
+    catch(const bad_optional_access& e){
+        cout << "Nadie a las 13" << endl;
+    }
+
+    agenda.cancelar(8);
+
+    hora = agenda.agendar(505, 7);
+
+    cout << "Paciente 505: ";
+    if(hora.has_value()){
+        cout << *hora << endl;
+    }
+    else{
+        cout << "sin hora" << endl;
+    }
+
+    return 0;
+}
 //
 // Compilar: g++ -std=c++20 -Wall -Wextra -g -o ejercicio29 ejercicio29_agenda_optional.cpp
 // Ejecutar: ./ejercicio29

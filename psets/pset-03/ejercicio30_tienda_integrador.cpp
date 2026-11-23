@@ -5,11 +5,42 @@
 // largo del PSet a proposito: junta polimorfismo, una clase abstracta,
 // unique_ptr dentro de un vector, una plantilla, algoritmos con lambdas,
 // excepciones y std::optional.
+#include <iostream>
+#include <vector>
+#include <memory>
+#include <algorithm>
+#include <numeric>
+#include <optional>
+#include <stdexcept>
+#include <utility>
+using namespace std;
 //
 // Producto: clase abstracta. Atributos privados codigo (int) y precio
 // (double). Metodo void setDatos(int c, double p) que los asigna sin
 // validar, getters int getCodigo() y double getPrecio(), destructor virtual
 // vacio y una funcion virtual pura double precioFinal().
+class Producto{
+private:
+    int codigo;
+    double precio;
+
+public:
+    void setDatos(int c, double p){
+        codigo = c;
+        precio = p;
+    }
+
+    int getCodigo(){
+        return codigo;
+    }
+
+    double getPrecio(){
+        return precio;
+    }
+
+    virtual ~Producto(){}
+    virtual double precioFinal() = 0;
+};
 //
 // Tres clases derivadas, publicas, cada una con un constructor que llama
 // setDatos:
@@ -19,9 +50,57 @@
 //   (precio * (1 - porcentaje / 100)).
 // - ProductoPorPeso(int codigo, double precioPorKilo, double kilos): el
 //   precio guardado es el precio por kilo, y precioFinal es precio * kilos.
+class ProductoNormal : public Producto{
+public:
+    ProductoNormal(int codigo, double precio){
+        setDatos(codigo, precio);
+    }
+
+    double precioFinal() override{
+        return getPrecio();
+    }
+};
+
+class ProductoEnOferta : public Producto{
+private:
+    double porcentaje;
+
+public:
+    ProductoEnOferta(int codigo, double precio, double porcentaje){
+        setDatos(codigo, precio);
+        this->porcentaje = porcentaje;
+    }
+
+    double precioFinal() override{
+        return getPrecio() * (1 - porcentaje / 100);
+    }
+};
+
+class ProductoPorPeso : public Producto{
+private:
+    double kilos;
+
+public:
+    ProductoPorPeso(int codigo, double precioPorKilo, double kilos){
+        setDatos(codigo, precioPorKilo);
+        this->kilos = kilos;
+    }
+
+    double precioFinal() override{
+        return getPrecio() * kilos;
+    }
+};
 //
 // Una plantilla de funcion T mayorDe(std::vector<T> valores) que devuelve
 // el mayor valor del vector con std::max_element (o T() si esta vacio).
+template <typename T>
+T mayorDe(vector<T> valores){
+    if(valores.empty()){
+        return T();
+    }
+
+    return *max_element(valores.begin(), valores.end());
+}
 //
 // Tienda: atributo privado std::vector<std::unique_ptr<Producto>>
 // productos. Metodos:
@@ -45,6 +124,82 @@
 // Para recorrer el vector de unique_ptr usa un ciclo por posicion
 // (productos[i]->precioFinal()): un for de rango copiaria cada unique_ptr,
 // y un unique_ptr no se puede copiar.
+class Tienda{
+private:
+    vector<unique_ptr<Producto>> productos;
+
+public:
+    void agregar(unique_ptr<Producto> producto){
+        if(producto->getPrecio() <= 0){
+            throw invalid_argument("precio no positivo");
+        }
+
+        for(int i = 0; i < static_cast<int>(productos.size()); i++){
+            if(productos[i]->getCodigo() == producto->getCodigo()){
+                throw invalid_argument("codigo repetido");
+            }
+        }
+
+        productos.push_back(move(producto));
+    }
+
+    int cantidad(){
+        return static_cast<int>(productos.size());
+    }
+
+    optional<double> precioDe(int codigo){
+        for(int i = 0; i < static_cast<int>(productos.size()); i++){
+            if(productos[i]->getCodigo() == codigo){
+                return productos[i]->precioFinal();
+            }
+        }
+
+        return nullopt;
+    }
+
+    vector<double> preciosFinales(){
+        vector<double> precios;
+
+        for(int i = 0; i < static_cast<int>(productos.size()); i++){
+            precios.push_back(productos[i]->precioFinal());
+        }
+
+        return precios;
+    }
+
+    double total(){
+        vector<double> precios = preciosFinales();
+
+        return accumulate(precios.begin(), precios.end(), 0.0);
+    }
+
+    int cuantosBajo(double limite){
+        vector<double> precios = preciosFinales();
+
+        return count_if(precios.begin(), precios.end(),
+            [limite](double precio){
+                return precio < limite;
+            }
+        );
+    }
+
+    optional<int> codigoMasCaro(){
+        if(productos.empty()){
+            return nullopt;
+        }
+
+        int posicionMayor = 0;
+
+        for(int i = 1; i < static_cast<int>(productos.size()); i++){
+            if (productos[i]->precioFinal() >
+                productos[posicionMayor]->precioFinal()) {
+                posicionMayor = i;
+            }
+        }
+
+        return productos[posicionMayor]->getCodigo();
+    }
+};
 //
 // En main(), con los textos de la salida esperada:
 // 1. Agrega, cada uno en su propio try con un catch de
@@ -57,6 +212,74 @@
 //    7, el codigo del mas caro (con *), el precio del 310 (con value_or(0))
 //    y el del 999 (con has_value: si no esta, imprime "no existe").
 // 3. Imprime el mayor precio final usando mayorDe sobre preciosFinales().
+int main(){
+    Tienda tienda;
+
+    try{
+        auto p = make_unique<ProductoNormal>(101, 2.5);
+        tienda.agregar(move(p));
+    }
+    catch(const invalid_argument& e){
+        cout << "No se agrego: " << e.what() << endl;
+    }
+
+    try{
+        auto p = make_unique<ProductoEnOferta>(205, 10, 20);
+        tienda.agregar(move(p));
+    }
+    catch(const invalid_argument& e){
+        cout << "No se agrego: " << e.what() << endl;
+    }
+
+    try{
+        auto p = make_unique<ProductoPorPeso>(310, 4, 1.5);
+        tienda.agregar(move(p));
+    }
+    catch(const invalid_argument& e){
+        cout << "No se agrego: " << e.what() << endl;
+    }
+
+    try{
+        auto p = make_unique<ProductoNormal>(101, 3);
+        tienda.agregar(move(p));
+    }
+    catch(const invalid_argument& e){
+        cout << "No se agrego: " << e.what() << endl;
+    }
+
+    try{
+        auto p = make_unique<ProductoNormal>(400, 0);
+        tienda.agregar(move(p));
+    }
+    catch(const invalid_argument& e) {
+        cout << "No se agrego: " << e.what() << endl;
+    }
+
+    cout << "Productos: " << tienda.cantidad() << endl;
+
+    cout << "Total: " << tienda.total() << endl;
+
+    cout << "Cuestan menos de 7: " << tienda.cuantosBajo(7) << endl;
+
+    cout << "Mas caro: " << *tienda.codigoMasCaro() << endl;
+
+    cout << "Precio del 310: " << tienda.precioDe(310).value_or(0) << endl;
+
+    cout << "Precio del 999: ";
+
+    optional<double> precio = tienda.precioDe(999);
+
+    if(precio.has_value()){
+        cout << *precio << endl;
+    }
+    else{
+        cout << "no existe" << endl;
+    }
+
+    cout << "Mayor precio final: " << mayorDe(tienda.preciosFinales()) << endl;
+
+    return 0;
+}
 //
 // Compilar: g++ -std=c++20 -Wall -Wextra -g -o ejercicio30 ejercicio30_tienda_integrador.cpp
 // Ejecutar: ./ejercicio30
