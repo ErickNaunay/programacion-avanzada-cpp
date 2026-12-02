@@ -43,6 +43,74 @@
 // Despues de cerrar, se acepta un trabajo: 0
 
 // TODO: escribe aqui la clase CentroDeImpresion.
+class CentroDeImpresion {
+    private:
+        std::map<int, int> paginasPorEstudiante;
+        std::mutex candado;
+
+        std::atomic<bool> cerrado;
+        std::atomic<int> aceptados;
+        std::atomic<int> rechazados;
+        std::atomic<int> totalPaginas;
+
+    public:
+        CentroDeImpresion() {
+            cerrado = false;
+            aceptados = 0;
+            rechazados = 0;
+            totalPaginas = 0;
+        }
+
+        bool enviar(int estudiante, int paginas) {
+
+            if (cerrado || paginas <= 0) {
+                return false;
+            }
+
+            std::lock_guard<std::mutex> guardia(candado);
+
+            if (paginasPorEstudiante[estudiante] + paginas > 100) {
+                rechazados++;
+                return false;
+            }
+
+            paginasPorEstudiante[estudiante] += paginas;
+            aceptados++;
+            totalPaginas += paginas;
+
+            return true;
+        }
+
+        void cerrar() {
+            cerrado = true;
+        }
+
+        bool estaCerrado() {
+            return cerrado;
+        }
+
+        int trabajosAceptados() {
+            return aceptados;
+        }
+
+        int rechazadosPorCuota() {
+            return rechazados;
+        }
+
+        int paginasTotales() {
+            return totalPaginas;
+        }
+
+        int paginasDe(int estudiante) {
+            std::lock_guard<std::mutex> guardia(candado);
+
+            if (paginasPorEstudiante.count(estudiante) == 0) {
+                return 0;
+            }
+
+            return paginasPorEstudiante[estudiante];
+        }
+};
 
 void computadora(CentroDeImpresion* centro) {
     for (int estudiante = 1; estudiante <= 50; estudiante++) {
