@@ -2,6 +2,64 @@
 
 #include "contador_reservas.h"
 
+class BufferCircular {
+public:
+    BufferCircular() {
+        cantidad = 0;
+        siguiente = 0;
+    }
+
+    void agregar(double valor) {
+        lecturas[siguiente] = valor;
+        siguiente = (siguiente + 1) % CAPACIDAD;
+        if (cantidad < CAPACIDAD) {
+            cantidad++;
+        }
+    }
+
+    int getCantidad() {
+        return cantidad;
+    }
+
+    double masAntigua() {
+        if (cantidad == 0) {
+            return 0;
+        }
+        if (cantidad < CAPACIDAD) {
+            return lecturas[0];
+        }
+        return lecturas[siguiente];
+    }
+
+    double promedio() {
+        if (cantidad == 0) {
+            return 0;
+        }
+        double suma = 0;
+        for (int i = 0; i < cantidad; i++) {
+            suma += lecturas[i];
+        }
+        return suma / cantidad;
+    }
+
+    double minimo() {
+        if (cantidad == 0) {
+            return 0;
+        }
+        double menor = lecturas[0];
+        for (int i = 1; i < cantidad; i++) {
+            if (lecturas[i] < menor) {
+                menor = lecturas[i];
+            }
+        }
+        return menor;
+    }
+
+private:
+    double lecturas[CAPACIDAD];
+    int cantidad;
+    int siguiente;
+};
 // Ejercicio 3: el buffer del sensor de temperatura del motor de un dron.
 //
 // El microcontrolador del motor lee el sensor 1000 veces por segundo y tiene

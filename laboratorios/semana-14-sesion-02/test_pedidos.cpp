@@ -47,6 +47,120 @@ TEST(Inventario, DescuentaCuandoAlcanza) {
     EXPECT_EQ(inventario.unidades(1), 6);
 }
 
+TEST(Bebida, GrandeCuestaUnaVezYMedia) {
+    Bebida chica;
+    chica.setDatos(1, 2.0, false);
+    EXPECT_DOUBLE_EQ(chica.precio(), 2.0);
+
+    Bebida grande;
+    grande.setDatos(2, 2.0, true);
+    EXPECT_DOUBLE_EQ(grande.precio(), 3.0);
+}
+
+TEST(Combo, DescuentaDiezPorCientoATravesDeLaBase) {
+    Bebida bebida;
+    bebida.setDatos(1, 2.0, true);
+    Plato plato;
+    plato.setDatos(2, 4.5);
+    std::unique_ptr<Producto> combo = std::make_unique<Combo>(3, bebida, plato);
+    EXPECT_NEAR(combo->precio(), 6.75, 1e-9);
+}
+
+TEST(Catalogo, CodigoRepetidoLanzaSinAgregar) {
+    Catalogo catalogo;
+    auto primero = std::make_unique<Plato>();
+    primero->setDatos(5, 4.0);
+    catalogo.agregar(std::move(primero));
+
+    auto segundo = std::make_unique<Plato>();
+    segundo->setDatos(5, 9.0);
+    EXPECT_THROW(catalogo.agregar(std::move(segundo)), std::invalid_argument);
+
+    EXPECT_EQ(catalogo.cantidad(), 1);
+    EXPECT_NEAR(catalogo.precioDe(5).value(), 4.0, 1e-9);
+}
+
+TEST(Catalogo, PrecioNoPositivoLanza) {
+    Catalogo catalogo;
+    auto producto = std::make_unique<Plato>();
+    producto->setDatos(1, 0.0);
+    EXPECT_THROW(catalogo.agregar(std::move(producto)), std::invalid_argument);
+    EXPECT_EQ(catalogo.cantidad(), 0);
+}
+
+TEST(Catalogo, ProductoDesconocidoNoTienePrecio) {
+    Catalogo catalogo;
+    EXPECT_FALSE(catalogo.precioDe(99).has_value());
+}
+
+TEST(ColaSegura, VaciaDevuelveNullopt) {
+    ColaSegura<double> cola;
+    EXPECT_FALSE(cola.tomar().has_value());
+    EXPECT_EQ(cola.pendientes(), 0);
+}
+
+TEST(Inventario, NoDescuentaSiNoAlcanza) {
+    Inventario inventario;
+    inventario.registrar(1, 3);
+    EXPECT_FALSE(inventario.descontar(1, 5));
+    EXPECT_EQ(inventario.unidades(1), 3);
+}
+
+TEST(Inventario, ProductoDesconocidoLanza) {
+    Inventario inventario;
+    EXPECT_THROW(inventario.descontar(42, 1), std::invalid_argument);
+}
+
+TEST(Inventario, CantidadNoPositivaLanza) {
+    Inventario inventario;
+    inventario.registrar(1, 10);
+    EXPECT_THROW(inventario.descontar(1, 0), std::invalid_argument);
+    EXPECT_THROW(inventario.descontar(1, -2), std::invalid_argument);
+    EXPECT_EQ(inventario.unidades(1), 10);
+}
+
+TEST(Reporte, TotalMayorYVentasSobre) {
+    std::vector<Venta> ventas;
+    ventas.push_back(crearVenta(1, 10, 2, 13.5));
+    ventas.push_back(crearVenta(2, 20, 1, 3.0));
+    ventas.push_back(crearVenta(3, 10, 3, 20.25));
+
+    EXPECT_NEAR(totalVendido(ventas), 36.75, 1e-9);
+
+    auto mayor = ventaMayor(ventas);
+    ASSERT_TRUE(mayor.has_value());
+    EXPECT_EQ(mayor->id, 3);
+
+    EXPECT_EQ(ventasSobre(ventas, 10.0), 2);
+    EXPECT_EQ(unidadesVendidas(ventas, 10), 5);
+}
+
+TEST(Reporte, SinVentasNoHayMayor) {
+    std::vector<Venta> ventas;
+    EXPECT_FALSE(ventaMayor(ventas).has_value());
+}
+
+TEST(ColaSegura, DosHilosNoPierdenElementos) {
+    ColaSegura<int> cola;
+    std::thread hilo1(agregarMil, &cola);
+    std::thread hilo2(agregarMil, &cola);
+    hilo1.join();
+    hilo2.join();
+    EXPECT_EQ(cola.pendientes(), 2000);
+}
+
+TEST(Inventario, DosHilosNoVendenDeMas) {
+    Inventario inventario;
+    inventario.registrar(1, 1000);
+    int logradas1 = 0;
+    int logradas2 = 0;
+    std::thread hilo1(venderMil, &inventario, &logradas1);
+    std::thread hilo2(venderMil, &inventario, &logradas2);
+    hilo1.join();
+    hilo2.join();
+    EXPECT_EQ(inventario.unidades(1), 0);
+    EXPECT_EQ(logradas1 + logradas2, 1000);
+}
 // TODO 9: escribe estas pruebas. Las funciones de ayuda de arriba ya estan.
 // - Bebida, GrandeCuestaUnaVezYMedia: la misma base de 2.0, chica y grande.
 // - Combo, DescuentaDiezPorCientoATravesDeLaBase: un Combo de una bebida
