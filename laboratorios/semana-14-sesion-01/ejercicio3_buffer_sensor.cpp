@@ -41,6 +41,75 @@ const int CAPACIDAD = 64;
 const int LECTURAS = 1000000;
 
 // TODO: escribe aqui la clase BufferCircular.
+class BufferCircular{
+private:
+    double lecturas[CAPACIDAD];
+    int inicio;
+    int cantidad;
+
+public:
+    BufferCircular(){
+        inicio = 0;
+        cantidad = 0;
+    }
+
+    void agregar(double valor){
+        if(cantidad < CAPACIDAD){
+            int indice = (inicio + cantidad) % CAPACIDAD;
+            lecturas[indice] = valor;
+            cantidad++;
+        }
+        else{
+            lecturas[inicio] = valor;
+            inicio = (inicio + 1) % CAPACIDAD;
+        }
+    }
+
+    int getCantidad(){
+        return cantidad;
+    }
+
+    double masAntigua(){
+        if(cantidad == 0){
+            return 0;
+        }
+
+        return lecturas[inicio];
+    }
+
+    double promedio(){
+        if(cantidad == 0){
+            return 0;
+        }
+
+        double suma = 0;
+
+        for(int i = 0; i < cantidad; i++){
+            int indice = (inicio + i) % CAPACIDAD;
+            suma += lecturas[indice];
+        }
+
+        return suma / cantidad;
+    }
+
+    double minimo(){
+        if(cantidad == 0){
+            return 0;
+        }
+
+        double menor = lecturas[inicio];
+
+        for(int i = 0; i < cantidad; i++){
+            int indice = (inicio + i) % CAPACIDAD;
+
+            if(lecturas[indice] < menor){
+                menor = lecturas[indice];
+            }
+        }
+
+        return menor;
+    }
+};
 
 int main() {
     BufferCircular buffer;
