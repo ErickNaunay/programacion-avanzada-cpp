@@ -1,3 +1,4 @@
+
 // Proyecto Final
 
 
@@ -447,6 +448,9 @@ private:
 
 
 
+#pragma once
+
+
 #include <chrono>
 #include <iostream>
 #include <optional>
@@ -512,6 +516,7 @@ inline long long microsegundos() {
     return std::chrono::duration_cast<std::chrono::microseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
 }
+
 
 
 #include <atomic>
@@ -594,3 +599,4 @@ int main() {
     }
     return 0;
 }
+
