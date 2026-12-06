@@ -316,3 +316,109 @@ La nota es sobre 100: 50 puntos de código y 50 de defensa. En cada criterio, el
 ## Una recomendación
 
 Empieza por lo que no depende de la terminal: `Vector2D`, `Grilla<T>`, las entidades y `Nivel`, con sus pruebas. Es justo lo que pide el hito. `Juego` se puede probar entero sin dibujar nada, cuadro por cuadro, con niveles de una o dos filas armados en la misma prueba. Deja `main.cpp` y el hilo del teclado para el final: si la lógica ya pasa sus pruebas y la simulación cuadra con ThreadSanitizer, conectar la terminal toma una tarde.
+
+
+## Mi implementación
+
+Este proyecto implementa el juego **Invasores** en C++20 siguiendo las reglas especificadas para el PSet 4. El juego utiliza orientación a objetos, polimorfismo, plantillas, contenedores de la STL, `std::unique_ptr`, excepciones, `std::optional`, hilos, mutex, atomics, GoogleTest y sanitizers.
+
+### Compilación
+
+Desde la carpeta `psets/pset-04/`:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+```
+
+Esto genera los tres ejecutables del proyecto:
+
+- `invasores`: juego interactivo.
+- `simulacion`: simulación automática sin terminal.
+- `pruebas`: pruebas realizadas con GoogleTest.
+
+Para ejecutar el juego:
+
+```bash
+./build/invasores
+```
+
+Para ejecutar la simulación:
+
+```bash
+./build/simulacion
+```
+
+Para ejecutar las pruebas:
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+### Controles
+
+Durante una partida se utilizan los siguientes controles:
+
+- `a` o `A`: mover la nave una columna hacia la izquierda.
+- `d` o `D`: mover la nave una columna hacia la derecha.
+- `espacio`: disparar.
+- `r` o `R`: iniciar una nueva partida cuando la partida anterior terminó.
+- `q` o `Q`: salir del programa.
+
+La nave comienza en la fila inferior del campo con tres vidas. El objetivo es destruir todos los enemigos de las diferentes oleadas sin perder todas las vidas.
+
+### Enemigos
+
+El juego incluye los tres enemigos requeridos:
+
+- `W`: Enemigo Raso.
+- `M`: Enemigo Zigzag.
+- `N`: Nodriza.
+
+Cada tipo implementa su propio movimiento, comportamiento de disparo y cantidad de puntos mediante polimorfismo.
+
+### Mi extensión
+
+Como extensión del juego agregué un cuarto tipo de enemigo, representado con el carácter `X`.
+
+Este enemigo está implementado como una clase derivada de `Enemigo`, por lo que utiliza la misma interfaz polimórfica que los demás enemigos. La extensión puede aparecer directamente en las descripciones de los niveles mediante el carácter `X`.
+
+Agregar este enemigo no requiere modificar la lógica principal de la clase `Juego`. Solamente se agrega su clase y el lugar donde el carácter del nivel se convierte en el enemigo correspondiente.
+
+### Pruebas
+
+El proyecto incluye 19 pruebas con GoogleTest. Entre ellas se comprueban:
+
+- los operadores de `Vector2D`;
+- lectura, escritura, movimiento y excepciones de `Grilla<T>`;
+- movimiento de los enemigos;
+- cadencia del `Arma`;
+- validación de `Nivel`;
+- concurrencia en `ColaDeComandos`;
+- colisiones y cambio de oleada en `Juego`.
+
+Las pruebas normales terminan con:
+
+```text
+100% tests passed
+```
+
+### Sanitizers
+
+AddressSanitizer y UndefinedBehaviorSanitizer se pueden activar con:
+
+```bash
+cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DCON_SANITIZERS=ON
+cmake --build build-asan
+./build-asan/simulacion
+ctest --test-dir build-asan --output-on-failure
+```
+
+ThreadSanitizer se compila con:
+
+```bash
+cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DCON_TSAN=ON
+cmake --build build-tsan
+./build-tsan/simulacion
+ctest --test-dir build-tsan --output-on-failure
+```
