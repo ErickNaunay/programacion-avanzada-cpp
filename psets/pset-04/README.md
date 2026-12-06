@@ -1,5 +1,22 @@
 # PSet 4: Proyecto Final, *Invasores*
 
+## Mi proyecto
+
+Compilar en el Codespace desde esta carpeta:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+ctest --test-dir build --output-on-failure
+./build/invasores
+```
+
+Controles: `a` y `d` mueven la nave, espacio dispara, `q` sale y `r` inicia otra partida cuando termina. `./build/simulacion` ejecuta 3000 cuadros sin terminal y comprueba que se procesen todas las teclas.
+
+Mi extension es el Centinela `S`: tiene dos vidas, vale 40 puntos, avanza una columna cada cuatro cuadros, rebota en los bordes y dispara cada 25 cuadros. Aparece desde la segunda oleada. Para incluirlo escribi su clase, hice que el nivel reconozca `S` y lo puse en las oleadas. No tuve que cambiar `Juego`.
+
+Las decisiones de propiedad, contenedores y concurrencia estan en [DISENO.md](./DISENO.md).
+
 ## Contexto
 
 Vas a construir *Invasores*, un juego de naves que corre en la terminal. Usas lo que vimos en el semestre: clases con invariantes, sobrecarga de operadores, herencia, composición, RAII, movimiento, smart pointers, polimorfismo, plantillas, la STL, excepciones, `std::optional`, GoogleTest, CMake, sanitizers, hilos y atomics. Es individual y tiene dos partes que valen lo mismo: el código (50%) y su defensa (50%).
