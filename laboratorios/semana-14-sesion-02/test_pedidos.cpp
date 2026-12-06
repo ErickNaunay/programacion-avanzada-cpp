@@ -1,27 +1,44 @@
+
 #include <gtest/gtest.h>
 
+#include <memory>
 #include <stdexcept>
 #include <thread>
+#include <vector>
 
 #include "pedidos.h"
+#include "productos.h"
+#include "reporte.h"
 
-// Pruebas de las tres clases. Las dos primeras ya estan escritas; las
-// demas te tocan (ver el README).
+void agregarMil(ColaSegura<int>* cola) {
+    for (int i = 0; i < 1000; i++) {
+        cola->agregar(i);
+    }
+}
 
-TEST(ColaDePedidos, EntregaEnElOrdenEnQueLlegaron) {
-    ColaDePedidos cola;
-    Pedido primero;
-    primero.id = 1;
-    primero.producto = 2;
-    primero.cantidad = 1;
-    Pedido segundo;
-    segundo.id = 2;
-    segundo.producto = 3;
-    segundo.cantidad = 2;
-    cola.agregar(primero);
-    cola.agregar(segundo);
-    EXPECT_EQ(cola.tomar()->id, 1);
-    EXPECT_EQ(cola.tomar()->id, 2);
+void venderMil(Inventario* inventario, int* logradas) {
+    for (int i = 0; i < 1000; i++) {
+        if (inventario->descontar(1, 1)) {
+            (*logradas)++;
+        }
+    }
+}
+
+Venta crearVenta(int id, int producto, int cantidad, double total) {
+    Venta venta;
+    venta.id = id;
+    venta.producto = producto;
+    venta.cantidad = cantidad;
+    venta.total = total;
+    return venta;
+}
+
+TEST(ColaSegura, EntregaEnElOrdenEnQueLlegaron) {
+    ColaSegura<int> cola;
+    cola.agregar(7);
+    cola.agregar(9);
+    EXPECT_EQ(cola.tomar().value(), 7);
+    EXPECT_EQ(cola.tomar().value(), 9);
 }
 
 TEST(Inventario, DescuentaCuandoAlcanza) {
@@ -31,20 +48,8 @@ TEST(Inventario, DescuentaCuandoAlcanza) {
     EXPECT_EQ(inventario.unidades(1), 6);
 }
 
-// TODO 5: escribe estas pruebas.
-// - ColaDePedidos, VaciaDevuelveNullopt: tomar() en una cola vacia no
-//   tiene valor, y pendientes() es 0.
-// - Inventario, NoDescuentaSiNoAlcanza: con 3 unidades, descontar 5
-//   devuelve false y las unidades siguen en 3.
-// - Inventario, ProductoDesconocidoLanza: EXPECT_THROW con
-//   std::invalid_argument.
-// - Inventario, CantidadNoPositivaLanza: con 0 y con -2.
-// - Inventario, DosHilosNoVendenDeMas: un producto con 1000 unidades, dos
-//   hilos que intentan descontar 1 unidad 1000 veces cada uno; al final
-//   quedan 0 unidades, y entre los dos lograron exactamente 1000.
-
-TEST(ColaDePedidos, VaciaDevuelveNullopt) {
-    ColaDePedidos cola;
+TEST(ColaSegura, VaciaDevuelveNullopt) {
+    ColaSegura<double> cola;
     EXPECT_FALSE(cola.tomar().has_value());
     EXPECT_EQ(cola.pendientes(), 0);
 }
@@ -66,6 +71,19 @@ TEST(Inventario, CantidadNoPositivaLanza) {
     inventario.registrar(1, 10);
     EXPECT_THROW(inventario.descontar(1, 0), std::invalid_argument);
     EXPECT_THROW(inventario.descontar(1, -2), std::invalid_argument);
+    EXPECT_EQ(inventario.unidades(1), 10);
+}
+
+TEST(ColaSegura, DosHilosNoPierdenElementos) {
+    ColaSegura<int> cola;
+
+    std::thread hilo1(agregarMil, &cola);
+    std::thread hilo2(agregarMil, &cola);
+
+    hilo1.join();
+    hilo2.join();
+
+    EXPECT_EQ(cola.pendientes(), 2000);
 }
 
 TEST(Inventario, DosHilosNoVendenDeMas) {
@@ -76,19 +94,11 @@ TEST(Inventario, DosHilosNoVendenDeMas) {
     int vendidos2 = 0;
 
     std::thread hilo1([&]() {
-        for (int i = 0; i < 1000; i++) {
-            if (inventario.descontar(1, 1)) {
-                vendidos1++;
-            }
-        }
+        venderMil(&inventario, &vendidos1);
     });
 
     std::thread hilo2([&]() {
-        for (int i = 0; i < 1000; i++) {
-            if (inventario.descontar(1, 1)) {
-                vendidos2++;
-            }
-        }
+        venderMil(&inventario, &vendidos2);
     });
 
     hilo1.join();
