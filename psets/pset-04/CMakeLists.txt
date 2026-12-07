@@ -25,11 +25,20 @@ enable_testing()
 find_package(GTest REQUIRED)
 include(GoogleTest)
 
+add_executable(invasores src/main.cpp)
+target_link_libraries(invasores Threads::Threads)
+
+add_executable(simulacion src/simulacion.cpp)
+target_link_libraries(simulacion Threads::Threads)
+
 add_executable(pruebas
     tests/test_vector2d.cpp
     tests/test_grilla.cpp
     tests/test_enemigos.cpp
     tests/test_nivel.cpp
+    tests/test_arma_marcador.cpp
+    tests/test_cola.cpp
+    tests/test_juego.cpp
 )
 target_link_libraries(pruebas GTest::gtest GTest::gtest_main Threads::Threads)
 gtest_discover_tests(pruebas)

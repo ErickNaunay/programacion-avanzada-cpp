@@ -2,7 +2,10 @@
 
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
+
+#include "fabrica_enemigos.h"
 
 class Nivel {
 public:
@@ -38,7 +41,7 @@ public:
 
 private:
     static bool esCaracterValido(char c) {
-        return c == ' ' || c == '#' || c == 'W' || c == 'M' || c == 'N';
+        return c == ' ' || c == '#' || esCaracterDeEnemigo(c);
     }
 
     std::vector<std::string> filas;

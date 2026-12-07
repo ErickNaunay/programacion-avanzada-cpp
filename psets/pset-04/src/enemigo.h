@@ -9,7 +9,7 @@ public:
 
     virtual ~Enemigo() {}
 
-    virtual void mover(int cuadroActual) = 0;
+    void mover(int cuadroActual) override = 0;
     virtual bool disparaEnCuadro(int cuadroActual) const = 0;
     virtual int getPuntos() const = 0;
 };

@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 #include "../src/nivel.h"
 
+#include <type_traits>
+
 std::string filaVacia() {
     return std::string(60, ' ');
 }
@@ -39,4 +41,14 @@ TEST(Nivel, NivelValidoSeConstruye) {
     EXPECT_EQ(nivel.getAltura(), 1);
     EXPECT_EQ(nivel.caracterEn(0, 5), 'W');
     EXPECT_EQ(nivel.caracterEn(0, 10), '#');
+}
+
+TEST(Nivel, SeMueve) {
+    std::vector<std::string> filas(2, filaVacia());
+    filas[1][3] = 'N';
+    Nivel origen(std::move(filas));
+    Nivel destino(std::move(origen));
+    EXPECT_EQ(destino.getAltura(), 2);
+    EXPECT_EQ(destino.caracterEn(1, 3), 'N');
+    EXPECT_FALSE(std::is_copy_constructible_v<Nivel>);
 }

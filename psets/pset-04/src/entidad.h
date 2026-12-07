@@ -18,6 +18,10 @@ public:
 
     virtual ~Entidad() {}
 
+    // Cada derivada decide como se mueve en un cuadro. Al ser virtual pura,
+    // Entidad es abstracta: no se puede crear un objeto Entidad directamente.
+    virtual void mover(int cuadroActual) = 0;
+
     Vector2D getPosicion() const override {
         return posicion;
     }
@@ -26,6 +30,12 @@ public:
         if (vidas > 0) {
             vidas--;
         }
+    }
+
+    // Deja la entidad sin vidas (un proyectil que choca, la nave alcanzada
+    // por un enemigo en la fila 19).
+    void destruir() {
+        vidas = 0;
     }
 
     bool estaDestruida() const {
