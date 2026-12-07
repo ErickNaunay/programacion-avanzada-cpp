@@ -28,11 +28,7 @@ struct Venta {
 };
 
 // Una cola que pueden usar varios hilos a la vez.
-//
-// TODO 3: hoy la cola solo guarda Pedido. main la usa como
-// ColaSegura<Pedido> y las pruebas como ColaSegura<int> y
-// ColaSegura<double>: conviertela en una plantilla de clase. Hasta que lo
-// hagas, el proyecto no compila.
+template <typename T>
 class ColaSegura {
 public:
     ColaSegura() {
@@ -40,23 +36,20 @@ public:
     }
 
     // Deja un elemento al final de la cola.
-    void agregar(Pedido elemento) {
-        // TODO 4: tres cajas agregan a la vez. Protege el push_back con el
-        // candado de la clase.
+    void agregar(T elemento) {
+        std::lock_guard<std::mutex> guardia(candado);
         elementos.push_back(elemento);
     }
 
     // Saca el elemento mas antiguo que no se haya sacado todavia, o
     // std::nullopt si ya no quedan.
-    std::optional<Pedido> tomar() {
-        // TODO 4: dos cocineros toman a la vez. Mirar si quedan elementos y
-        // avanzar siguiente tienen que pasar juntos, sin que otro hilo se
-        // meta en medio.
+    std::optional<T> tomar() {
+        std::lock_guard<std::mutex> guardia(candado);
         int total = elementos.size();
         if (siguiente >= total) {
             return std::nullopt;
         }
-        Pedido elemento = elementos[siguiente];
+        T elemento = elementos[siguiente];
         siguiente++;
         return elemento;
     }
@@ -69,7 +62,7 @@ public:
     }
 
 private:
-    std::vector<Pedido> elementos;
+    std::vector<T> elementos;
     int siguiente;
     std::mutex candado;
 };
@@ -87,11 +80,18 @@ public:
     // std::invalid_argument si el producto no existe o si la cantidad no es
     // positiva.
     bool descontar(int producto, int cantidad) {
-        // TODO 5: escribe descontar. Dos cocineros pueden descontar el mismo
-        // producto a la vez: preguntar si alcanza y restar son una sola
-        // seccion critica. Si lanzas una excepcion con el candado tomado,
-        // ¿quien lo suelta?
-        return false;
+        std::lock_guard<std::mutex> guardia(candado);
+        if (stock.count(producto) == 0) {
+            throw std::invalid_argument("producto desconocido");
+        }
+        if (cantidad <= 0) {
+            throw std::invalid_argument("cantidad no positiva");
+        }
+        if (stock[producto] < cantidad) {
+            return false;
+        }
+        stock[producto] -= cantidad;
+        return true;
     }
 
     // Unidades que quedan del producto (0 si no existe).
@@ -111,7 +111,9 @@ private:
 class Estadisticas {
 public:
     Estadisticas() {
-        // TODO 6: los tres contadores empiezan en 0.
+        despachados = 0;
+        sinStock = 0;
+        invalidos = 0;
     }
 
     void anotarDespachado() {
@@ -139,18 +141,15 @@ public:
     }
 
 private:
-    // TODO 6: los dos cocineros anotan a la vez, y cada anotacion es una
-    // sola operacion sobre un numero: cambia el tipo de los tres contadores
-    // para que no se pierda ninguna, sin usar un mutex.
-    int despachados;
-    int sinStock;
-    int invalidos;
+    std::atomic<int> despachados;
+    std::atomic<int> sinStock;
+    std::atomic<int> invalidos;
 };
 
 class RegistroDeVentas {
 public:
     void anotar(Venta venta) {
-        // TODO 7: los dos cocineros anotan ventas a la vez.
+        std::lock_guard<std::mutex> guardia(candado);
         ventas.push_back(venta);
     }
 
