@@ -11,7 +11,7 @@
 
 class Nivel {
 private:
-    vector<unique_ptr<Enemigo>> enemigos;
+    std::vector<std::unique_ptr<Enemigo>> enemigos;
     Grilla<int> bunkeres;
 
 public:
@@ -19,30 +19,32 @@ public:
     static constexpr int ALTO = 20;
 
     // Constructor
-    Nivel(const vector<string>& descripcion)
-        : bunkeres(ANCHO, ALTO){
+    Nivel(const std::vector<std::string>& descripcion)
+        : bunkeres(ANCHO, ALTO) {
 
         if (descripcion.empty() ||
             descripcion.size() > 18) {
 
-            throw invalid_argument(
+            throw std::invalid_argument(
                 "cantidad de filas invalida");
         }
 
-        for(size_t y = 0; y < descripcion.size(); y++){
+        for (std::size_t y = 0;
+             y < descripcion.size(); y++) {
 
-            const string& fila = descripcion[y];
+            const std::string& fila = descripcion[y];
 
-            if(fila.size() != ANCHO){
-                throw invalid_argument("fila de largo distinto a 60");
+            if (fila.size() != ANCHO) {
+                throw std::invalid_argument(
+                    "fila de largo distinto a 60");
             }
 
-            for(int x = 0; x < ANCHO; x++){
+            for (int x = 0; x < ANCHO; x++) {
 
                 Vector2D posicion(
                     x, static_cast<int>(y));
 
-                switch(fila[x]){
+                switch (fila[x]) {
 
                     case ' ':
                         break;
@@ -54,49 +56,62 @@ public:
 
                     case 'W':
                         enemigos.push_back(
-                            make_unique<EnemigoRaso>(
+                            std::make_unique<EnemigoRaso>(
                                 posicion));
                         break;
 
                     case 'M':
                         enemigos.push_back(
-                            make_unique<EnemigoZigzag>(
+                            std::make_unique<EnemigoZigzag>(
                                 posicion));
                         break;
 
                     case 'N':
                         enemigos.push_back(
-                            make_unique<Nodriza>(
+                            std::make_unique<Nodriza>(
+                                posicion));
+                        break;
+
+                    case 'C':
+                        enemigos.push_back(
+                            std::make_unique<EnemigoCentinela>(
                                 posicion));
                         break;
 
                     default:
-                        throw invalid_argument("caracter desconocido en el nivel");
+                        throw std::invalid_argument(
+                            "caracter desconocido en el nivel");
                 }
             }
         }
     }
 
+    // Prohibir copias
     Nivel(const Nivel&) = delete;
     Nivel& operator=(const Nivel&) = delete;
 
+    // Permitir movimiento
     Nivel(Nivel&&) noexcept = default;
     Nivel& operator=(Nivel&&) noexcept = default;
 
-    const vector<unique_ptr<Enemigo>>&
+    // Consultar enemigos
+    const std::vector<std::unique_ptr<Enemigo>>&
     getEnemigos() const {
         return enemigos;
     }
 
+    // Consultar bunkeres
     const Grilla<int>& getBunkeres() const {
         return bunkeres;
     }
 
+    // Transferir enemigos
     std::vector<std::unique_ptr<Enemigo>>
     extraerEnemigos() {
         return std::move(enemigos);
     }
 
+    // Transferir bunkeres
     Grilla<int> extraerBunkeres() {
         return std::move(bunkeres);
     }

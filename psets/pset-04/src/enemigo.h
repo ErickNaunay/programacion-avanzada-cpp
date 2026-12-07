@@ -168,3 +168,35 @@ public:
         return cuadro % 15 == 0;
     }
 };
+
+class EnemigoCentinela : public Enemigo {
+public:
+    // Constructor
+    EnemigoCentinela(Vector2D posicion)
+        : Enemigo(posicion, 2) {}
+
+    // Simbolo
+    char getSimbolo() const override {
+        return 'C';
+    }
+
+    // Puntaje
+    int getPuntos() const override {
+        return 50;
+    }
+
+    // Movimiento vertical
+    void mover(int cuadro, int) override {
+        if (cuadro % 30 != 0) {
+            return;
+        }
+
+        setPosicion(
+            getPosicion() + Vector2D(0, 1));
+    }
+
+    // Disparo
+    bool debeDisparar(int cuadro) const override {
+        return cuadro % 25 == 0;
+    }
+};
