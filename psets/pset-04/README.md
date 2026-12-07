@@ -316,3 +316,69 @@ La nota es sobre 100: 50 puntos de código y 50 de defensa. En cada criterio, el
 ## Una recomendación
 
 Empieza por lo que no depende de la terminal: `Vector2D`, `Grilla<T>`, las entidades y `Nivel`, con sus pruebas. Es justo lo que pide el hito. `Juego` se puede probar entero sin dibujar nada, cuadro por cuadro, con niveles de una o dos filas armados en la misma prueba. Deja `main.cpp` y el hilo del teclado para el final: si la lógica ya pasa sus pruebas y la simulación cuadra con ThreadSanitizer, conectar la terminal toma una tarde.
+
+
+# Implementación del proyecto Invasores
+
+**Autor:** Alejandro Quilli
+
+## Compilación
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+```
+
+## Ejecutar el videojuego
+
+```bash
+./build/invasores
+```
+
+## Controles
+
+- A: mover hacia la izquierda.
+- D: mover hacia la derecha.
+- Espacio: disparar.
+- R: reiniciar una partida terminada.
+- Q: salir.
+
+El videojuego contiene tres oleadas de dificultad progresiva. El jugador comienza con tres vidas y debe eliminar a todos los enemigos evitando los disparos y la llegada de los invasores a la última fila.
+
+## Extensión personalizada: Centinela
+
+El Centinela se representa mediante el carácter C. Tiene dos vidas, otorga 50 puntos al ser destruido, desciende una fila cada 30 cuadros y dispara cada 25 cuadros.
+
+Aparece en la segunda y tercera oleada. Su implementación utiliza herencia y polimorfismo, por lo que no requiere modificar el comportamiento general de Juego para gestionar este nuevo tipo de enemigo.
+
+## Ejecutar las pruebas
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+## Ejecutar la simulación
+
+```bash
+./build/simulacion
+```
+
+La simulación utiliza dos hilos y una cola sincronizada para comprobar que todas las teclas enviadas sean procesadas.
+
+## AddressSanitizer y UBSan
+
+```bash
+cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DCON_SANITIZERS=ON
+cmake --build build-asan
+./build-asan/simulacion
+ctest --test-dir build-asan --output-on-failure
+```
+
+## ThreadSanitizer
+
+```bash
+cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DCON_TSAN=ON
+cmake --build build-tsan
+./build-tsan/simulacion
+ctest --test-dir build-tsan --output-on-failure
+```
