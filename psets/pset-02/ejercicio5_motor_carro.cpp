@@ -9,48 +9,58 @@
 // Motor con 450 caballos de fuerza
 // Color: 3
 
-#include <iostream>
-
-class Motor {
-private:
-    double caballosFuerza;
-public:
-    bool setCaballosFuerza(double c) {
-        // TODO: valida que c sea mayor a 0 y menor o igual a 1500.
-        return false;
-    }
-    void mostrarPotencia() {
-        // TODO: imprime "Motor con " + caballosFuerza + " caballos de fuerza" y un salto de linea.
-    }
-};
-
-class Carro {
-private:
-    Motor motor;
-    int colorCodigo;
-public:
-    bool configurarMotor(double c) {
-        // TODO: delega en motor.setCaballosFuerza(c) y devuelve su resultado.
-        return false;
-    }
-    bool setColorCodigo(int c) {
-        // TODO: valida que c este entre 0 y 9 (ambos incluidos).
-        return false;
-    }
-    int getColorCodigo() {
-        // TODO: devuelve colorCodigo.
-        return 0;
-    }
-    void encender() {
-        // TODO: delega en motor.mostrarPotencia().
-    }
-};
-
-int main() {
-    Carro carro1;
-    carro1.configurarMotor(450);
-    carro1.setColorCodigo(3);
-    carro1.encender();
-    std::cout << "Color: " << carro1.getColorCodigo() << std::endl;
-    return 0;
+#include <iostream> 
+ 
+class Motor { 
+private: 
+    double caballosFuerza; 
+public: 
+    bool setCaballosFuerza(double c) { 
+        // TODO: valida que c sea mayor a 0 y menor o igual a 1500. 
+        if (c > 0 && c <= 1500) {
+            caballosFuerza = c;
+            return true;
+        }
+        return false; 
+    } 
+    void mostrarPotencia() { 
+        // TODO: imprime "Motor con " + caballosFuerza + " caballos de fuerza" y un salto de linea. 
+        std::cout << "Motor con " << caballosFuerza << " caballos de fuerza" << std::endl;
+    } 
+}; 
+ 
+class Carro { 
+private: 
+    Motor motor; 
+    int colorCodigo; 
+public: 
+    bool configurarMotor(double c) { 
+        // TODO: delega en motor.setCaballosFuerza(c) y devuelve su resultado. 
+        return motor.setCaballosFuerza(c); 
+    } 
+    bool setColorCodigo(int c) { 
+        // TODO: valida que c este entre 0 y 9 (ambos incluidos). 
+        if (c >= 0 && c <= 9) {
+            colorCodigo = c;
+            return true;
+        }
+        return false; 
+    } 
+    int getColorCodigo() { 
+        // TODO: devuelve colorCodigo. 
+        return colorCodigo; 
+    } 
+    void encender() { 
+        // TODO: delega en motor.mostrarPotencia(). 
+        motor.mostrarPotencia();
+    } 
+}; 
+ 
+int main() { 
+    Carro carro1; 
+    carro1.configurarMotor(450); 
+    carro1.setColorCodigo(3); 
+    carro1.encender(); 
+    std::cout << "Color: " << carro1.getColorCodigo() << std::endl; 
+    return 0; 
 }
