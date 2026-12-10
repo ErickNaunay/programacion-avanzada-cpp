@@ -1,9 +1,10 @@
+<<<<<<< HEAD
 // Ejercicio 3:
 
 // Parte A: un "sistema" de dos rectangulos
 // armado con funciones sueltas y 4 variables independientes. Tiene un bug.
 //
-// TODO (escribe tu respuesta como comentario justo aqui):
+// TODO (prediccion, escribe tu respuesta como comentario justo aqui):
 // En que linea esta el bug, y que deberia decir en su lugar?
 //
 //
@@ -65,3 +66,6 @@ int main() {
 
     return 0;
 }
+
+
+

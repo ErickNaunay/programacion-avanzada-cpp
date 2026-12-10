@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include <algorithm>
@@ -8,39 +9,78 @@
 
 #include "pedidos.h"
 
-// Laboratorio Integrador II: el reporte de cierre del dia. Se calcula al
-// final, con un solo hilo, sobre la copia de las ventas.
+// Laboratorio Integrador II: el reporte de cierre del dia.
 
-// TODO 8: escribe las cuatro funciones sin ciclos escritos a mano: cada una
-// es un algoritmo de <algorithm> o <numeric> con una lambda.
-
-// La suma del total de todas las ventas.
+// Suma el total de todas las ventas.
 inline double totalVendido(std::vector<Venta> ventas) {
-    return 0;
+    return std::accumulate(
+        ventas.begin(),
+        ventas.end(),
+        0.0,
+        [](double total, const Venta& venta) {
+            return total + venta.total;
+        }
+    );
 }
 
-// La venta de mayor total, o vacio si no hay ventas.
+// Devuelve la venta de mayor total, o vacio si no hay ventas.
 inline std::optional<Venta> ventaMayor(std::vector<Venta> ventas) {
-    return std::nullopt;
+    if (ventas.empty()) {
+        return std::nullopt;
+    }
+
+    auto mayor = std::max_element(
+        ventas.begin(),
+        ventas.end(),
+        [](const Venta& a, const Venta& b) {
+            return a.total < b.total;
+        }
+    );
+
+    return *mayor;
 }
 
-// Cuantas ventas tienen un total mayor que limite.
+// Cuenta las ventas cuyo total supera el limite.
 inline int ventasSobre(std::vector<Venta> ventas, double limite) {
-    return 0;
+    return static_cast<int>(
+        std::count_if(
+            ventas.begin(),
+            ventas.end(),
+            [limite](const Venta& venta) {
+                return venta.total > limite;
+            }
+        )
+    );
 }
 
-// Cuantas unidades de ese producto se vendieron en total.
+// Cuenta las unidades vendidas de un producto.
 inline int unidadesVendidas(std::vector<Venta> ventas, int producto) {
-    return 0;
+    return std::accumulate(
+        ventas.begin(),
+        ventas.end(),
+        0,
+        [producto](int total, const Venta& venta) {
+            if (venta.producto == producto) {
+                return total + venta.cantidad;
+            }
+
+            return total;
+        }
+    );
 }
 
-// true si ningun id de pedido aparece en dos ventas.
+// Comprueba que ningun id de pedido aparezca en dos ventas.
 inline bool idsSinRepetir(std::vector<Venta> ventas) {
     std::set<int> ids;
-    int total = ventas.size();
-    for (int i = 0; i < total; i++) {
-        ids.insert(ventas[i].id);
-    }
-    int distintos = ids.size();
-    return distintos == total;
+
+    std::for_each(
+        ventas.begin(),
+        ventas.end(),
+        [&ids](const Venta& venta) {
+            ids.insert(venta.id);
+        }
+    );
+
+    return ids.size() == ventas.size();
 }
+

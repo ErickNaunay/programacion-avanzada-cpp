@@ -14,40 +14,53 @@
 class Vehiculo {
 private:
     double velocidadMaxima;
+
 public:
     bool setVelocidadMaxima(double v) {
-        // TODO: valida que v sea mayor a 0 y menor o igual a 300.
-        // Si es valido, asigna velocidadMaxima y devuelve true.
-        // Si no, devuelve false sin modificar el atributo.
+        // Valida que v sea mayor a 0 y menor o igual a 300.
+        if (v > 0 && v <= 300) {
+            velocidadMaxima = v;
+            return true;
+        }
+
         return false;
     }
+
     double getVelocidadMaxima() {
-        // TODO: devuelve velocidadMaxima.
-        return 0;
+        return velocidadMaxima;
     }
 };
 
 class Auto : public Vehiculo {
 private:
     int numeroPuertas;
+
 public:
     bool setNumeroPuertas(int n) {
-        // TODO: valida que n sea 2 o 4.
-        // Si es valido, asigna numeroPuertas y devuelve true.
-        // Si no, devuelve false sin modificar el atributo.
+        // Valida que n sea 2 o 4.
+        if (n == 2 || n == 4) {
+            numeroPuertas = n;
+            return true;
+        }
+
         return false;
     }
+
     int getNumeroPuertas() {
-        // TODO: devuelve numeroPuertas.
-        return 0;
+        return numeroPuertas;
     }
 };
 
 int main() {
     Auto auto1;
+
     auto1.setVelocidadMaxima(220);
     auto1.setNumeroPuertas(4);
-    std::cout << "Velocidad maxima: " << auto1.getVelocidadMaxima() << std::endl;
-    std::cout << "Numero de puertas: " << auto1.getNumeroPuertas() << std::endl;
+
+    std::cout << "Velocidad maxima: "
+  << auto1.getVelocidadMaxima() << std::endl;
+
+    std::cout << "Numero de puertas: "
+  << auto1.getNumeroPuertas() << std::endl;
     return 0;
 }
