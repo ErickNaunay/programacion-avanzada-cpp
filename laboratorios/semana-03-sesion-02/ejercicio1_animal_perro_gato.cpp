@@ -16,25 +16,23 @@ class Animal {
             if (!setPeso(peso_inicial)) { peso = 0.0; }
         }
 
-        bool setEdad(double nueva_edad){
-            if(nueva_edad < 0) { return false; }
-            edad = nueva_edad;
-            return true;
-        }
+    bool setEdad(double nuevaEdad) {
+        // TODO: si nuevaEdad es negativa, devuelve false sin modificar edad.
+        // Si no, asigna edad = nuevaEdad y devuelve true.
+        return false;
+    }
 
-        bool setPeso(double nuevo_peso){
-            if(nuevo_peso <= 0) { return false; }
-            peso = nuevo_peso;
-            return true;
-        }
+    bool setPesoKg(double nuevoPeso) {
+        // TODO: mismo patron que setEdad(), pero para pesoKg (debe ser mayor que 0).
+        return false;
+    }
 
         double getPeso(){ return peso; }
         int getEdad(){ return edad; }
 
-        void describir(){
-            std::cout << "Animal de: " << edad << " anios, " << peso << " kg" << std::endl;
-        }
-
+    void describir() {
+        // TODO: imprime "Animal de " + edad + " anios, " + pesoKg + " kg"
+    }
 };
 class Perro: public Animal {
     public:

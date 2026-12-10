@@ -26,7 +26,6 @@ class ContadorDeVisitas {
         }
 
         void registrar() {
-            total++;
         }
 
         int getTotal() {

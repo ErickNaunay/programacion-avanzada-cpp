@@ -48,11 +48,28 @@ int main() {
     // TODO 1: un std::vector<Particula> con espacio reservado para todas,
     // y las mismas particulas que la otra version (mismas velocidades),
     // agregadas con push_back(Particula(...)).
+    std::vector<Particula> particulas;
+    particulas.reserve(PARTICULAS);
+    for (int i = 0; i < PARTICULAS; i++) {
+        float vx = (i % 200) - 100.0f;
+        float vy = (i % 97) * 1.5f;
+        particulas.push_back(Particula(0.0f, 10.0f, vx, vy));
+    }
 
     // TODO 2: los CUADROS cuadros, actualizando cada particula con
     // dt = 1 / 60 de segundo.
+    for (int cuadro = 0; cuadro < CUADROS; cuadro++) {
+        for (int i = 0; i < PARTICULAS; i++) {
+            particulas[i].actualizar(1.0f / 60.0f);
+        }
+    }
 
     // TODO 3: la altura promedio al final, con el mismo mensaje que la otra
     // version.
+    double alturaTotal = 0;
+    for (int i = 0; i < PARTICULAS; i++) {
+        alturaTotal += particulas[i].getY();
+    }
+    std::cout << "Altura promedio al final: " << alturaTotal / PARTICULAS << std::endl;
     return 0;
 }
